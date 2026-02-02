@@ -67,15 +67,19 @@
             <ul id="mensajes"></ul>
         </div>
         <script>
+            // Referencias a elementos de UI
             const mensajes = document.getElementById('mensajes');
             const resultado = document.getElementById('resultado');
+            // Conexión WebSocket al Nodo A para recibir eventos del anillo
             const socket = new WebSocket('ws://localhost:8080/client');
 
             socket.onopen = () => {
+                // Confirmación de conexión con el servidor
                 agregarMensaje('Conexión establecida con Nodo A');
             };
 
             socket.onmessage = (event) => {
+                // Cada mensaje representa un evento del flujo (A->B, B->C, C->A, RESULTADO)
                 const data = JSON.parse(event.data);
                 if (data.event === 'RESULTADO') {
                     resultado.textContent = `Valor final: ${data.payload.power_level}`;
@@ -87,12 +91,14 @@
                 agregarMensaje('Error en WebSocket');
             };
 
+            // Inserta mensajes en la lista (al inicio)
             function agregarMensaje(texto) {
                 const li = document.createElement('li');
                 li.textContent = texto;
                 mensajes.prepend(li);
             }
 
+            // Dispara el proceso enviando el valor inicial al endpoint /trigger del Nodo A
             document.getElementById('empezarProceso').onclick = async () => {
                 const inputValor = document.getElementById('inputValor').value;
                 await fetch('http://localhost:8080/trigger', {
