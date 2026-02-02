@@ -1,0 +1,36 @@
+services:
+  nodo-a:
+    build: ./Initiator
+    container_name: nodo-a
+    environment:
+      NODE_B_URL: ws://nodo-b:8080/ring
+    ports:
+      - "8080:8080"
+    depends_on:
+      - nodo-b
+    networks:
+      - red_anillo
+
+  nodo-b:
+    build: ./Transformer
+    container_name: nodo-b
+    environment:
+      NODE_C_URL: ws://nodo-c:8080/ring
+      NODE_A_LOG_URL: http://nodo-a:8080/logs
+    depends_on:
+      - nodo-c
+    networks:
+      - red_anillo
+
+  nodo-c:
+    build: ./Auditor
+    container_name: nodo-c
+    environment:
+      NODE_A_URL: ws://nodo-a:8080/ring
+      NODE_A_LOG_URL: http://nodo-a:8080/logs
+    networks:
+      - red_anillo
+
+networks:
+  red_anillo:
+    driver: bridge
